@@ -28,13 +28,11 @@ class hasSideEffects : public Inspector, public ResolutionContext {
         if (result) return false;
 
         /* assume has side effects if we can't look it up */
-        if (typeMap) {
-            auto mi = P4::MethodInstance::resolve(mc, this, typeMap, true);
-            if (auto *bm = mi->to<P4::BuiltInMethod>()) {
-                if (bm->name == IR::Type_Header::isValid) return true;
-            } else if (auto *em = mi->to<P4::ExternMethod>()) {
-                if (em->method->hasAnnotation(IR::Annotation::noSideEffectsAnnotation)) return true;
-            }
+        auto mi = P4::MethodInstance::resolve(mc, this, typeMap, true);
+        if (auto *bm = mi->to<P4::BuiltInMethod>()) {
+            if (bm->name == IR::Type_Header::isValid) return true;
+        } else if (auto *em = mi->to<P4::ExternMethod>()) {
+            if (em->method->hasAnnotation(IR::Annotation::noSideEffectsAnnotation)) return true;
         }
         result = true;
         return false;
@@ -49,8 +47,10 @@ class hasSideEffects : public Inspector, public ResolutionContext {
     bool preorder(const IR::Expression *) override { return !result; }
 
  public:
-    explicit hasSideEffects(const IR::Expression *e) { e->apply(*this); }
-    hasSideEffects(P4::TypeMap *tm, const IR::Expression *e, const Visitor::Context *ctxt)
+    explicit hasSideEffects(const IR::Expression *e, const Visitor::Context *ctxt = nullptr) {
+        e->apply(*this, ctxt);
+    }
+    hasSideEffects(P4::TypeMap *tm, const IR::Expression *e, const Visitor::Context *ctxt = nullptr)
         : typeMap(tm) {
         e->apply(*this, ctxt);
     }
@@ -59,7 +59,7 @@ class hasSideEffects : public Inspector, public ResolutionContext {
         e->apply(*this);
         return result;
     }
-    explicit operator bool() { return result; }
+    operator bool() { return result; }
 };
 
 }  // namespace P4
