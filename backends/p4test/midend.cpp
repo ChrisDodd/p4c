@@ -26,6 +26,7 @@
 #include "midend/def_use.h"
 #include "midend/elimDeadSetInvalid.h"
 #include "midend/eliminateActionRun.h"
+#include "midend/eliminateBit0.h"
 #include "midend/eliminateInvalidHeaders.h"
 #include "midend/eliminateNewtype.h"
 #include "midend/eliminateSerEnums.h"
@@ -117,6 +118,7 @@ MidEnd::MidEnd(P4TestOptions &options, std::ostream *outStream) {
          new P4::FlattenInterfaceStructs(&typeMap),
          new P4::EliminateTypedef(&typeMap),
          new P4::ReplaceSelectRange(),
+         new P4::EliminateBit0,
          new P4::MoveDeclarations(),  // more may have been introduced
          new P4::ConstantFolding(&typeMap),
          new P4::GlobalCopyPropagation(&refMap, &typeMap),

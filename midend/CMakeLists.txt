@@ -72,6 +72,7 @@ set (MIDEND_HDRS
   def_use.h
   elimDeadSetInvalid.h
   eliminateActionRun.h
+  eliminateBit0.h
   eliminateInvalidHeaders.h
   eliminateNewtype.h
   eliminateSerEnums.h
